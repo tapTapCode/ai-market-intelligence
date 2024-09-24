@@ -1,174 +1,79 @@
-# AI Market Intelligence Dashboard
+# Learning: RAG + FastAPI Experiment
 
-An AI-powered market intelligence platform that analyzes industry trends, generates SWOT analyses, and provides actionable insights using Large Language Models (LLMs) and Retrieval-Augmented Generation (RAG).
+**This is a learning project** - I built this to understand how RAG (Retrieval-Augmented Generation) works with vector databases. It's not production-ready, just my notes and code from experimenting with Pinecone + OpenAI + FastAPI.
 
-## Features
+**What I was learning**: How to chunk documents, store them in a vector DB, and query with LLMs to get contextual answers. Also wanted to try FastAPI after using Express for years.
 
-- **Interactive Dashboard**: Real-time data visualization with trends and insights
-- **AI-Powered Analysis**: LLM-driven SWOT analysis and market trend detection
-- **Semantic Search**: RAG-based document search using vector embeddings
-- **Data Visualization**: Beautiful charts and graphs using Recharts
-- **Report Generation**: Export insights as PDF reports
-- **Secure API**: RESTful API with authentication and rate limiting
+## What I Built
 
-## Architecture
+- **Document ingestion**: Upload docs, chunk them, store embeddings in Pinecone
+- **Semantic search**: Query the vector DB to find relevant chunks
+- **LLM analysis**: Feed retrieved context to GPT-4 for SWOT/trend analysis
+- **FastAPI backend**: Learning the async patterns and dependency injection
+- **React frontend**: Basic dashboard to upload docs and see results
 
-```
-ai-market-intelligence/
-├── backend/           # FastAPI + Python microservice
-│   ├── app/
-│   │   ├── api/       # API routes
-│   │   ├── core/      # Configuration & utilities
-│   │   ├── models/    # Database models
-│   │   ├── services/  # Business logic & LLM integration
-│   │   └── main.py
-│   ├── requirements.txt
-│   └── Dockerfile
-├── frontend/          # Next.js + React dashboard
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   └── utils/
-│   ├── package.json
-│   └── Dockerfile
-└── docker-compose.yml
-```
+## Stack
 
-## Tech Stack
+- **Backend**: FastAPI + Python
+- **Vector DB**: Pinecone
+- **LLM**: OpenAI GPT-4
+- **Document store**: MongoDB (probably overkill, could've just used JSON files)
+- **Frontend**: Next.js + Recharts
 
-### Backend
-- **FastAPI**: High-performance Python web framework
-- **OpenAI API**: GPT-4 for analysis and insights
-- **Pinecone**: Vector database for semantic search
-- **MongoDB**: Document storage
-- **LangChain**: LLM orchestration framework
+## Quick Start
 
-### Frontend
-- **Next.js 14**: React framework with App Router
-- **TypeScript**: Type-safe development
-- **Recharts**: Data visualization library
-- **Tailwind CSS**: Utility-first styling
-- **Axios**: API client
-
-## Installation
-
-### Prerequisites
-- Node.js 18+ and npm/yarn
-- Python 3.11+
-- Docker & Docker Compose (optional)
-- MongoDB instance
-- OpenAI API key
-- Pinecone API key
-
-### Local Development
-
-1. **Clone the repository**
-```bash
-git clone https://github.com/tapTapCode/ai-market-intelligence.git
-cd ai-market-intelligence
-```
-
-2. **Set up backend**
 ```bash
 cd backend
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+source venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-# Edit .env with your API keys
+# Add your API keys
 uvicorn app.main:app --reload
 ```
 
-3. **Set up frontend**
+Frontend:
 ```bash
 cd frontend
 npm install
-cp .env.local.example .env.local
-# Edit .env.local with backend API URL
 npm run dev
 ```
 
-### Docker Deployment
+## What I Learned
 
-```bash
-docker-compose up --build
-```
+### RAG Pipeline
+1. Chunk documents (I used 1000 chars with 200 overlap)
+2. Generate embeddings with OpenAI's `text-embedding-3-small`
+3. Store in Pinecone with metadata
+4. Query: embed question → vector search → retrieve top 5 chunks → feed to GPT-4
 
-Access the application:
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:8000
-- API Docs: http://localhost:8000/docs
+### FastAPI vs Express
+- FastAPI's dependency injection is nice
+- Async/await feels more natural in Python than Node
+- Auto-generated Swagger docs are a win
+- Miss Express's middleware ecosystem
+
+### What I'd Do Differently
+- Skip MongoDB - just store docs in JSON, the vector DB is the source of truth
+- Use a simpler chunking strategy (recursive character splitter was overkill)
+- Add better error handling for OpenAI rate limits
+- Frontend is bare-bones, should've spent more time on the UI
+
+## API Endpoints
+
+- `POST /api/documents/ingest` - Upload and chunk a document
+- `POST /api/search/semantic` - Query the vector DB
+- `POST /api/analyze/swot` - Run SWOT with retrieved context
 
 ## Environment Variables
 
-### Backend (.env)
 ```env
 OPENAI_API_KEY=your_openai_key
 PINECONE_API_KEY=your_pinecone_key
-PINECONE_ENVIRONMENT=your_environment
+PINECONE_ENVIRONMENT=your_env
 MONGODB_URL=mongodb://localhost:27017
-DATABASE_NAME=market_intelligence
-SECRET_KEY=your_secret_key
 ```
-
-### Frontend (.env.local)
-```env
-NEXT_PUBLIC_API_URL=http://localhost:8000
-```
-
-## API Documentation
-
-Once running, visit `/docs` for interactive API documentation (Swagger UI).
-
-### Key Endpoints
-
-- `POST /api/analyze/swot` - Generate SWOT analysis
-- `POST /api/analyze/trends` - Detect market trends
-- `POST /api/search/semantic` - Semantic search over documents
-- `GET /api/reports/{id}` - Retrieve analysis report
-- `POST /api/documents/ingest` - Ingest new documents
-
-## Use Cases
-
-- **Market Research**: Analyze competitor strategies and market trends
-- **Investment Analysis**: Generate insights for investment decisions
-- **Strategic Planning**: Create SWOT analyses for business planning
-- **Trend Detection**: Identify emerging patterns in industry data
-
-## Testing
-
-```bash
-# Backend tests
-cd backend
-pytest
-
-# Frontend tests
-cd frontend
-npm test
-```
-
-## Deployment
-
-Deploy to cloud platforms:
-- **Backend**: AWS Lambda, Google Cloud Run, Railway
-- **Frontend**: Vercel, Netlify, AWS Amplify
-- **Database**: MongoDB Atlas, AWS DocumentDB
 
 ## License
 
-MIT License
-
-## Author
-
-**Jumar Juaton**
-- GitHub: [@tapTapCode](https://github.com/tapTapCode)
-- Portfolio: [AI Market Intelligence Dashboard](https://github.com/tapTapCode/ai-market-intelligence)
-
-## Acknowledgments
-
-Built as a portfolio project demonstrating:
-- LLM integration and prompt engineering
-- RAG implementation with vector databases
-- Full-stack development with modern frameworks
-- Production-ready architecture and deployment
+MIT - This was for learning, use at your own risk.
